@@ -1,3 +1,13 @@
+  sendfile-0.7.11.7
+--------------------------------------------------------------------------------
+  * Linux, FreeBSD, Darwin: if the file is shorter than the number of bytes
+    requested, or is truncated while it is being sent, throw an end-of-file
+    error, as the portable version does. Before, sendfile looped forever,
+    using a whole CPU. The bytes before the end of the file have been sent
+    when the error is thrown: if you already sent a Content-Length, close the
+    connection.
+  * Added a test suite for this.
+
   sendfile-0.7.1
 --------------------------------------------------------------------------------
   * Don't expose .Internal

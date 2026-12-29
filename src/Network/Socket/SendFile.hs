@@ -4,6 +4,8 @@
 --
 --   For consistent read/write behavior with either sendFile' or unsafeSendFile', the input handle should be opened in Binary mode rather than Text mode.
 --
+--   If the file ends before the requested number of bytes was sent, because it is shorter than that or was truncated while it was being sent, all of these functions throw an end-of-file error (see 'System.IO.Error.isEOFError'). The bytes before the end have been sent by then. So if you already sent a header such as Content-Length, close the connection: the other side is still waiting for the rest. On Windows a file that is too short is not detected.
+--
 
 module Network.Socket.SendFile (
     ByteCount,

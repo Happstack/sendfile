@@ -10,6 +10,7 @@ import Foreign.Marshal (alloca)
 import Foreign.Ptr (Ptr)
 import Foreign.Storable(poke)
 import Network.Socket.SendFile.Iter (Iter(..), runIter)
+import Network.Socket.SendFile.Util (unexpectedEOF)
 import System.Posix.Types (Fd(..))
 #include <sys/sendfile.h>
 #include <stdio.h>
@@ -45,7 +46,8 @@ sendFileIterI  out_fd  in_fd  blockSize  off  remaining =
        let cont = sendFileIterI out_fd in_fd blockSize (off + sbytes) (remaining `safeMinus` sbytes)
        case wouldBlock of
          True  -> return (WouldBlock sbytes out_fd cont)
-         False -> return (Sent sbytes cont)
+         False | sbytes == 0 -> unexpectedEOF remaining
+               | otherwise   -> return (Sent sbytes cont)
 
 -- | low-level wrapper around sendfile
 -- non-blocking
